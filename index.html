@@ -1,0 +1,676 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Not your type</title>
+<meta name="robots" content="noindex">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Mali:wght@500;700&display=swap" rel="stylesheet">
+<style>:root { --ink: #40304f; --paper: #fdfdff; --gold: #f7bd3e; --left: #ea5f4b; --right: #5b9bd5; --wobble: url(#wobble0); }
+* { box-sizing: border-box; }
+html, body { margin: 0; min-height: 100%; }
+body { background: #cfe6f5; transition: background .3s; color: var(--ink); font: 500 20px/1.45 Mali, "Comic Sans MS", "Chalkboard SE", sans-serif; }
+main { min-height: 100vh; min-height: 100dvh; max-width: 700px; margin: 0 auto; padding: 14px 20px 20px; display: flex; flex-direction: column; justify-content: center; }
+.art { display: block; width: 100%; height: auto; max-height: 46vh; overflow: visible; filter: var(--wobble); }
+.strip { display: block; width: 100%; max-width: 560px; height: auto; margin: 14px auto 0; overflow: visible; filter: var(--wobble); }
+.cardText { font: 700 44px Mali, "Comic Sans MS", sans-serif; fill: var(--ink); }
+.cardText.small { font-size: 25px; }
+
+#pads { display: flex; gap: 16px; margin-top: 14px; }
+#pads[hidden] { display: none; }
+.pad {
+  position: relative; flex: 1; font: inherit; font-weight: 700; font-size: 21px; line-height: 1.25; min-height: 84px; color: var(--ink); cursor: pointer; padding: 12px 12px 14px; touch-action: manipulation;
+  border: 3.5px solid var(--ink); border-radius: 30px 22px 34px 20px / 22px 34px 20px 30px; box-shadow: 4px 6px 0 var(--ink); -webkit-tap-highlight-color: transparent;
+}
+.pad.left { background: #f58d7c; }
+.pad.right { background: #8dbce8; border-radius: 22px 30px 20px 34px / 34px 22px 30px 20px; }
+.pad:active { transform: translate(4px, 6px); box-shadow: none; }
+
+#say { min-height: 4.6em; margin-top: 14px; }
+#say p { margin: 0 0 4px; }
+#choices { display: flex; flex-wrap: wrap; gap: 12px; }
+#choices:empty { display: none; }
+.choice {
+  font: inherit; font-weight: 700; color: var(--ink); cursor: pointer; background: var(--gold); padding: 11px 20px 12px; border: 3px solid var(--ink);
+  border-radius: 22px 16px 24px 14px / 16px 24px 14px 22px; box-shadow: 3px 4px 0 var(--ink);
+}
+.choice.quiet, .choice + .choice { background: var(--paper); }
+.choice:active { transform: translate(3px, 4px); box-shadow: none; }
+:focus-visible { outline: 3px dashed var(--ink); outline-offset: 5px; }
+
+#happened { font-size: 27px; font-weight: 700; line-height: 1.25; margin: 14px 0 0; text-align: center; }
+#ask[hidden] { display: none; }
+.name { font: 700 22px Mali, "Comic Sans MS", sans-serif; fill: var(--ink); }
+.marks { display: block; width: 100%; height: auto; margin-top: 14px; overflow: visible; filter: var(--wobble); }
+.notes { background: var(--paper); border: 3px solid var(--ink); border-radius: 18px 26px 16px 28px / 26px 16px 28px 18px; padding: 18px 22px; }
+.notes p { margin: 0 0 10px; font-weight: 700; font-size: 24px; }
+.notes div { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 5px 0; }
+.notes b { border: 2.5px solid var(--ink); border-radius: 14px 10px 15px 9px; padding: 2px 14px 3px; white-space: nowrap; }
+.six { padding: 10px 18px; margin-top: 10px; }
+.six div { display: grid; grid-template-columns: 1fr auto 5em; padding: 3px 0; }
+.six b { font-size: .9em; }
+.six i { font-style: normal; font-size: .85em; text-align: right; }
+.tag { position: relative; margin: 6px auto 0; width: min(100%, 420px); min-height: 150px; display: grid; place-items: center; text-align: center; padding: 20px 30px 20px 74px; background: #fff7e4; border: 3.5px solid var(--ink); border-radius: 70px 16px 20px 74px / 74px 20px 14px 70px; box-shadow: 4px 6px 0 var(--ink); transform: rotate(-2deg); filter: var(--wobble); }
+.tag span { position: absolute; left: 26px; top: 50%; width: 26px; height: 26px; margin-top: -13px; border: 3.5px solid var(--ink); border-radius: 50%; background: #cfe6f5; }
+.tag b { font-size: 40px; line-height: 1.2; }
+.tag.turned { background: #ffd9ae; }
+.tag.turned b { font-size: 25px; }
+.credit { display: none; font-size: 15px; line-height: 1.4; margin: 18px 0 0; }
+.ending .credit { display: block; }
+body[data-mood="long"] { background: #d9d3f0; } body[data-mood="news"] { background: #ffeaa8; }
+body[data-mood="mess"] { background: #cfd8e3; } body[data-mood="empty"] { background: #e6efcf; }
+
+.about { background: var(--paper); border: 3px solid var(--ink); border-radius: 18px 26px 16px 28px / 26px 16px 28px 18px; padding: 16px 22px; }
+.about h2 { font-size: 20px; margin: 0 0 2px; }
+.about p, .notes.about p { font-size: 17px; font-weight: 500; line-height: 1.4; margin: 0 0 12px; }
+.about p:last-child { margin-bottom: 0; }
+#say:empty { min-height: 0; }
+
+@media (prefers-reduced-motion: no-preference) {
+  .flipped { animation: flip .16s ease-out; }
+  .tag.flipped { animation: turn .3s ease-out; }
+}
+@keyframes turn { from { transform: rotate(-2deg) scaleX(.05); } to { transform: rotate(-2deg); } }
+@keyframes flip { from { transform: scaleX(.05); } to { transform: none; } }
+
+@media (max-width: 600px) {
+  body { font-size: 18px; }
+  main { padding: 10px 14px 16px; }
+  .six { padding: 8px 10px; }
+  .six div { font-size: 15px; gap: 8px; }
+  .tag b { font-size: 34px; }
+  .choice { flex: 1 1 100%; padding: 10px 14px 11px; }
+  .pairs .choice { flex: 1 1 40%; }
+}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <pattern id="crayon" width="9" height="9" patternUnits="userSpaceOnUse" patternTransform="rotate(-38)">
+      <path d="M0 2.500H9M0 7H9" stroke="#fff" stroke-width="1.500" opacity=".28"/>
+    </pattern>
+    <filter id="wobble0" x="-5%" y="-5%" width="110%" height="110%"><feTurbulence type="fractalNoise" baseFrequency=".022" numOctaves="1" seed="3"/><feDisplacementMap in="SourceGraphic" scale="4" xChannelSelector="R" yChannelSelector="G"/></filter>
+    <filter id="wobble1" x="-5%" y="-5%" width="110%" height="110%"><feTurbulence type="fractalNoise" baseFrequency=".022" numOctaves="1" seed="11"/><feDisplacementMap in="SourceGraphic" scale="4" xChannelSelector="R" yChannelSelector="G"/></filter>
+    <filter id="wobble2" x="-5%" y="-5%" width="110%" height="110%"><feTurbulence type="fractalNoise" baseFrequency=".022" numOctaves="1" seed="27"/><feDisplacementMap in="SourceGraphic" scale="4" xChannelSelector="R" yChannelSelector="G"/></filter>
+  </defs>
+</svg>
+<main>
+<div id="picture"></div>
+<div id="ask" hidden>
+  <p id="happened" aria-live="polite"></p>
+  <div id="pads"><button class="pad left" id="padL"></button><button class="pad right" id="padR"></button></div>
+</div>
+<div id="say" aria-live="polite"></div>
+<div id="choices"></div>
+<p class="credit">This is the idea behind Jobs to Be Done: to understand a choice, look at the moment someone is in and what they’re trying to get done. It was developed by Clayton Christensen, Bob Moesta and others, and it’s taught by Michael Horn. The milkshake story is Christensen’s. Turning the idea on people you know is this game’s own leap.</p>
+</main>
+<script>"use strict";
+// Two guessers watch the same twelve picks. Label keeps one tally for you.
+// Moment keeps a separate note for each thing that happened to you.
+const JOBS = ['rest', 'people', 'doing'];
+const PAIRS = [['rest', 'people'], ['rest', 'doing'], ['people', 'doing']];
+const HAPPENED = ['long', 'news', 'mess', 'empty'];
+const STORY = {
+    long: { line: 'It’s been a very long day.', after: 'after a long day' },
+    news: { line: 'You just got really good news.', after: 'after good news' },
+    mess: { line: 'You messed something up today.', after: 'after messing up' },
+    empty: { line: 'You’ve had nothing to do since morning.', after: 'on an empty day' },
+};
+const TYPE_NAME = { rest: 'a homebody', people: 'a people person', doing: 'a doer' };
+const JOB_NAME = { rest: 'rest', people: 'people', doing: 'doing something' };
+// Everything in the second half is new, so nobody can just remember your answer.
+const FIRST = {
+    rest: ['A long bath', 'Bed, right now', 'A film you know by heart', 'Do nothing at all'],
+    people: ['Call someone', 'Dinner with people', 'Go somewhere loud', 'Drop in on someone'],
+    doing: ['Fix that one drawer', 'Start the thing you’ve been putting off', 'Learn a song', 'Go for a run'],
+};
+const SECOND = {
+    rest: ['A nap', 'Tea and a blanket', 'Lie on the floor', 'An early night'],
+    people: ['Cards with the cousins', 'A long phone call', 'Tea at a neighbour’s', 'A crowded market'],
+    doing: ['Cook something hard', 'Plan a trip', 'Clear your inbox', 'Repot the plants'],
+};
+function shuffle(list, random) {
+    const out = list.slice();
+    for (let i = out.length - 1; i > 0; i--) {
+        const j = Math.floor(random() * (i + 1));
+        [out[i], out[j]] = [out[j], out[i]];
+    }
+    return out;
+}
+// Every pair of things, in every situation, once. Never the same situation twice running.
+function makeAsks(words, random) {
+    const orders = HAPPENED.map(() => shuffle(PAIRS, random));
+    const used = { rest: 0, people: 0, doing: 0 };
+    const asks = [];
+    let last = null;
+    for (let lap = 0; lap < PAIRS.length; lap++) {
+        let round = shuffle(HAPPENED, random);
+        while (round[0] === last)
+            round = shuffle(HAPPENED, random);
+        round.forEach((happened) => {
+            const pair = orders[HAPPENED.indexOf(happened)][lap];
+            const [l, r] = random() < 0.5 ? pair : [pair[1], pair[0]];
+            const word = (j) => words[j][used[j]++ % words[j].length];
+            asks.push({ happened, pair, jobs: { L: l, R: r }, words: { L: word(l), R: word(r) } });
+            last = happened;
+        });
+    }
+    return asks;
+}
+function count(picks, job) {
+    return picks.filter((p) => p.job === job).length;
+}
+function guessBoth(ask, seen, said, random) {
+    const { L, R } = ask.jobs;
+    const gap = count(seen, L) - count(seen, R);
+    const coin = random() < 0.5 ? 'L' : 'R';
+    const label = gap !== 0 ? (gap > 0 ? 'L' : 'R') : L === said ? 'L' : R === said ? 'R' : coin;
+    const same = seen.filter((p) => p.ask.happened === ask.happened && p.ask.pair === ask.pair)[0];
+    return { label, moment: same === undefined ? coin : same.job === L ? 'L' : 'R' };
+}
+// What you went for most in one situation. Null when nothing came out ahead.
+function favourite(picks, happened) {
+    const here = picks.filter((p) => p.ask.happened === happened);
+    const ranked = JOBS.slice().sort((a, b) => count(here, b) - count(here, a));
+    return count(here, ranked[0]) > count(here, ranked[1]) ? ranked[0] : null;
+}
+
+"use strict";
+// Pencil and crayon. Every shape is a crayon fill that misses the pencil line a little.
+const INK = '#40304f';
+function shape(d, fill, w = 3) {
+    return `<path d="${d}" fill="#fff"/><path d="${d}" fill="${fill}" transform="translate(2.4 2)"/>` +
+        `<path d="${d}" fill="url(#crayon)" transform="translate(2.4 2)"/>` +
+        `<path d="${d}" fill="none" stroke="${INK}" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round"/>`;
+}
+function line(d, w = 3, color = INK) {
+    return `<path d="${d}" fill="none" stroke="${color}" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round"/>`;
+}
+function oval(cx, cy, rx, ry) {
+    return `M${cx - rx} ${cy}a${rx} ${ry} 0 1 0 ${rx * 2} 0a${rx} ${ry} 0 1 0 ${-rx * 2} 0Z`;
+}
+function put(x, y, art, scale = 1) {
+    return `<g transform="translate(${x} ${y}) scale(${scale})">${art}</g>`;
+}
+
+"use strict";
+// Label and Moment, side by side at one table.
+const LABEL_FUR = '#7fbf8e';
+const MOMENT_FUR = '#f3a45c';
+const JOB_COLOR = { rest: '#8f9fe0', people: '#f58a9b', doing: '#f7bd3e' };
+function eyes(mood, fur) {
+    return [252, 308].map((x) => {
+        const white = `<circle cx="${x}" cy="112" r="21" fill="#fff" stroke="${INK}" stroke-width="3.800"/>`;
+        const pupil = (dy, r) => `<circle cx="${x}" cy="${112 + dy}" r="${r}" fill="${INK}"/><circle cx="${x + r * 0.35}" cy="${112 + dy - r * 0.4}" r="${r * 0.32}" fill="#fff"/>`;
+        if (mood === 'wrong')
+            return white + pupil(0, 4.5);
+        if (mood === 'fond')
+            return white + pupil(0, 11);
+        if (mood === 'watching')
+            return white + pupil(6, 8.5);
+        return white + pupil(3, 8.5) + `<path d="M${x - 21} 110A21 21 0 0 1 ${x + 21} 110Z" fill="${fur}" stroke="${INK}" stroke-width="3.800" stroke-linejoin="round"/>`;
+    }).join('');
+}
+function mouth(mood) {
+    if (mood === 'right')
+        return line('M262 146q22 14 38 -4', 3.8);
+    if (mood === 'wrong')
+        return shape(oval(280, 150, 8, 10), '#6b3b5e', 3);
+    if (mood === 'fond')
+        return line('M264 144q16 14 32 0', 3.8);
+    return line('M270 148q10 -3 20 0', 3.8);
+}
+function blush() {
+    return '<ellipse cx="222" cy="138" rx="10" ry="6.500" fill="#f58a9b" opacity=".75"/><ellipse cx="338" cy="138" rx="10" ry="6.500" fill="#f58a9b" opacity=".75"/>';
+}
+// Label is a neat box with a luggage tag. Moment is a round thing with a clock on its head.
+function labelBody() {
+    return shape('M184 262C182 200 182 130 186 78C188 66 200 62 212 62L348 62C360 62 372 66 374 78C378 130 378 200 376 262Z', LABEL_FUR, 3.6) + blush() +
+        line('M374 84C392 70 400 78 404 92', 3) + `<g transform="rotate(14 412 120)">${shape('M392 104L412 90L432 104L432 156L392 156Z', '#fff7e4', 3)}${line('M412 101l0 1M400 124l24 0M400 138l16 0', 3)}</g>` +
+        line('M231 112a21 21 0 0 1 42 0M287 112a21 21 0 0 1 42 0', 3) + shape('M206 62C204 44 236 38 262 46C290 36 330 40 352 62Z', '#4f8f60', 3);
+}
+function momentBody() {
+    return shape('M176 262C166 220 178 184 186 160C184 104 224 72 280 72C336 72 376 104 374 160C382 184 394 220 384 262Z', MOMENT_FUR, 3.6) + blush() +
+        line('M246 34l-12 -12M314 34l12 -12', 4) + shape(oval(280, 48, 34, 34), '#fff7e4', 3.4) + line('M280 48L280 27M280 48L294 54', 4) + line('M280 18l0 3M310 48l-3 0M250 48l3 0', 3);
+}
+function arrow(side) {
+    const s = side === 'L' ? -1 : 1;
+    return shape(`M${s * 27} 0L${s * 3} -22L${s * 3} -9L${s * -25} -9L${s * -25} 9L${s * 3} 9L${s * 3} 22Z`, side === 'L' ? '#ea5f4b' : '#5b9bd5', 3);
+}
+function held(what, notes) {
+    if (what === 'nothing')
+        return '';
+    const sheet = shape('M-42 -46L42 -47L43 46L-43 47Z', '#fff7e4', 3.4);
+    if (what === 'back')
+        return sheet + shape('M-32 -36L32 -37L33 36L-33 37Z', '#f2d9f0', 2.4) + '<text x="0" y="17" text-anchor="middle" class="cardText">?</text>';
+    if (what === 'notes')
+        return sheet + Array.from({ length: Math.min(notes, 12) }, (_, i) => line(`M${i % 2 ? 4 : -30} ${-32 + 12 * Math.floor(i / 2)}l${i % 3 === 0 ? 24 : 18} 0`, 3)).join('');
+    return sheet + arrow(what);
+}
+function hands(fur) {
+    return [236, 324].map((x) => shape(`M${x - 15} 246C${x - 18} 228 ${x + 18} 228 ${x + 15} 246C${x + 12} 256 ${x - 12} 256 ${x - 15} 246Z`, fur, 3.4)).join('');
+}
+function table(label, moment, notes) {
+    const one = (x, body, fur, s) => `<g transform="translate(${x} 34) scale(.66)">${body}${eyes(s.mood, fur)}${mouth(s.mood)}</g>`;
+    const front = (x, fur, s) => `<g transform="translate(${x} 34) scale(.66)"><g transform="translate(280 206) rotate(-2)"><g class="${s.holding === 'L' || s.holding === 'R' ? 'flipped' : ''}">${held(s.holding, notes)}</g></g>${s.holding === 'nothing' ? '' : hands(fur)}</g>`;
+    const board = shape('M10 204C190 198 370 208 550 202L552 240C370 246 190 238 9 244Z', '#e0a875') + '<text x="138" y="231" text-anchor="middle" class="name">Label</text><text x="422" y="231" text-anchor="middle" class="name">Moment</text>';
+    return `<svg class="art" viewBox="0 0 560 248" role="img" aria-label="Label, a neat green creature with a tag, and Moment, a round orange creature with a clock on its head, at a table">` +
+        one(-47, labelBody(), LABEL_FUR, label) + one(237, momentBody(), MOMENT_FUR, moment) + board + front(-47, LABEL_FUR, label) + front(237, MOMENT_FUR, moment) + '</svg>';
+}
+// One row of marks for each guesser.
+function marks(label, moment) {
+    const row = (y, name, hits, color) => `<text x="4" y="${y + 7}" class="name">${name}</text>` + hits.map((ok, i) => shape(oval(124 + i * 33, y, 12, 12), ok ? color : '#ffffff', 2.4) + (ok ? line(`M${118 + i * 33} ${y}l4 5l8 -10`, 3) : '')).join('') +
+        `<text x="516" y="${y + 7}" class="name">${hits.filter(Boolean).length}</text>`;
+    return `<svg class="marks" viewBox="0 0 560 84" role="img" aria-label="Label got ${label.filter(Boolean).length} of 12, Moment got ${moment.filter(Boolean).length} of 12">${row(22, 'Label', label, LABEL_FUR)}${row(62, 'Moment', moment, MOMENT_FUR)}</svg>`;
+}
+
+"use strict";
+// Six strangers. The same curl sticks out of every disguise.
+const DISGUISES = ['shades', 'bag', 'tash', 'sheet', 'pot', 'beard'];
+const ME_FUR = '#6fc3c1';
+function curl(top) {
+    return line(`M280 ${top}C274 ${top - 22} 298 ${top - 32} 301 ${top - 17}C302 ${top - 8} 289 ${top - 8} 291 ${top - 17}`, 4.5);
+}
+function plainMe() {
+    return curl(78) + shape('M188 262C180 200 188 80 280 78C372 80 380 200 372 262Z', ME_FUR, 3.6) + blush();
+}
+function coat(color) {
+    return shape('M170 262C172 208 200 174 232 166L280 190L328 166C360 174 388 208 390 262Z', color, 3.6) + line('M232 166L264 220M328 166L296 220', 3.4);
+}
+// Everything that goes on top of the face, or instead of it.
+function dressed(d, mood) {
+    const face = eyes(mood, ME_FUR) + mouth(mood);
+    switch (d) {
+        case 'shades':
+            return plainMe() + mouth(mood) + coat('#c9a26b') +
+                shape('M222 98L274 98C276 130 264 138 248 138C232 138 222 126 222 98Z', '#5b4d86') + shape('M286 98L338 98C338 126 328 138 312 138C296 138 284 130 286 98Z', '#5b4d86') + line('M274 102q6 -5 12 0M222 102L204 96M338 102L356 96', 4) +
+                shape('M214 164C240 182 320 182 346 164L350 186C320 204 240 204 210 186Z', '#ea5f4b');
+        case 'bag':
+            return curl(56) + shape('M196 262C196 220 206 190 226 178L334 178C354 190 364 220 364 262Z', ME_FUR, 3.6) +
+                shape('M200 186L206 62L226 54L246 62L268 54L292 62L314 54L336 62L354 56L362 186Z', '#dcb988', 3.6) + eyes(mood, '#dcb988') + mouth(mood) + line('M216 164l12 -8M340 160l10 8', 2.6, '#a98656');
+        case 'tash':
+            return plainMe() + eyes(mood, ME_FUR) + coat('#8a7a6a') + shape('M206 82C196 58 236 40 284 44C340 46 366 64 352 82C310 74 250 74 206 82Z', '#ea5f4b') + curl(46) +
+                shape('M280 142C268 134 248 138 238 152C254 160 272 156 280 150C288 156 306 160 322 152C312 138 292 134 280 142Z', INK, 2);
+        case 'sheet':
+            return curl(62) + shape('M170 262C176 190 176 64 280 60C384 64 384 190 390 262Z', '#f4f1fb', 3.6) + eyes(mood, '#f4f1fb') + mouth(mood) + line('M206 176q-10 40 -8 70M352 176q10 40 8 70', 2.6, '#b9b0cf');
+        case 'pot':
+            return plainMe() + face + curl(40) + shape('M222 40L338 40L352 82L208 82Z', '#e08a5a', 3.6) + shape('M198 76L362 76L360 94L200 94Z', '#e08a5a', 3.6) +
+                shape('M301 23C312 8 330 10 334 20C322 30 310 30 301 23Z', '#7fbf8e', 2.6);
+        default:
+            return plainMe() + eyes(mood, ME_FUR) + shape('M206 82L200 46L234 64L280 40L326 64L360 46L354 82Z', '#f7bd3e', 3.4) + curl(48) +
+                shape('M214 140C236 150 256 142 280 146C304 142 324 150 346 140C356 196 320 226 280 232C240 226 204 196 214 140Z', '#ffffff', 3.4) + line('M244 172q8 20 4 34M280 168q4 24 0 46M316 172q-8 20 -4 34', 2.6, '#b9b0cf');
+    }
+}
+function atDoor(art, holding, label) {
+    const card = holding === 'nothing' ? '' : `<g transform="translate(280 206) rotate(-2)"><g class="${holding === 'back' ? '' : 'flipped'}">${held(holding, 0)}</g></g>${hands(ME_FUR)}`;
+    return `<svg class="art" viewBox="0 0 560 248" role="img" aria-label="${label}"><g transform="translate(56 -6) scale(.8)">${art}</g>` +
+        shape('M10 204C190 198 370 208 550 202L552 240C370 246 190 238 9 244Z', '#e0a875') + `<g transform="translate(56 -6) scale(.8)">${card}</g></svg>`;
+}
+// You, with a hand mirror turned to face you.
+function mirrorMe() {
+    const mirror = shape('M384 196L396 196L398 254L382 254Z', '#f7bd3e') + shape(oval(390, 158, 42, 46), '#f7bd3e', 3.4) + shape(oval(390, 158, 31, 35), '#eaf6ff', 3) + line('M376 146l12 -14M382 164l22 -26', 3, '#9cc7e6');
+    return plainMe() + eyes('fond', ME_FUR) + mouth('fond') + mirror + shape(oval(388, 226, 17, 12), ME_FUR, 3.4);
+}
+function rowOfMe(count) {
+    const one = put(-101, 0, plainMe() + eyes('fond', ME_FUR) + mouth('fond'), 0.36);
+    return `<svg class="art row" viewBox="0 0 560 98" role="img" aria-label="${count} of the same small teal creature, in a row">` +
+        Array.from({ length: count }, (_, i) => put(47 + i * 93, 0, one)).join('') + '</svg>';
+}
+
+"use strict";
+// You sit where Label and Moment sat. One question each, then you guess.
+// Each stranger's choice is one you made yourself, with new things in place of the old ones.
+const STRANGERS = 6;
+const THEY = {
+    long: 'They’ve had a very long day.', news: 'They just got really good news.',
+    mess: 'They messed something up today.', empty: 'They’ve had nothing to do since morning.',
+};
+const THIRD = {
+    rest: ['Slippers and soup', 'Stare out of the window', 'An old favourite show', 'Go to bed at eight', 'Sit in the sun', 'A slow bath'],
+    people: ['Lunch with a crowd', 'Ring someone up', 'A noisy birthday', 'Chat over the fence', 'A full table for dinner', 'Go dancing in a group'],
+    doing: ['Fix the squeaky door', 'Sort the photos', 'Learn a card trick', 'Swim some lengths', 'Bake a difficult cake', 'Paint the chair'],
+};
+let strangers = [];
+let visits = [];
+let question = 'like';
+function yourPick(ask) {
+    return second.filter((c) => c.ask.happened === ask.happened && c.ask.pair === ask.pair)[0].job;
+}
+function yourType() {
+    const all = first.concat(second);
+    const most = Math.max(...JOBS.map((j) => count(all, j)));
+    return count(all, said) === most ? said : JOBS.filter((j) => count(all, j) === most)[0];
+}
+function openDoor() {
+    const looks = shuffle(DISGUISES, Math.random);
+    strangers = makeAsks(THIRD, Math.random).slice(0, STRANGERS)
+        .map((ask, i) => ({ ask, chose: ask.jobs.L === yourPick(ask) ? 'L' : 'R', disguise: looks[i] }));
+    visits = [];
+    onPress = guessStranger;
+    nextStranger();
+}
+function current() { return strangers[visits.length]; }
+function show(s, mood, holding) {
+    el('picture').innerHTML = atDoor(dressed(s.disguise, mood), holding, 'A stranger in a disguise, holding a card');
+}
+function nextStranger() {
+    asking(true);
+    document.body.dataset.mood = '';
+    el('pads').hidden = true;
+    el('happened').textContent = visits.length === 0 ? 'Six strangers are coming.' : 'Here’s the next one.';
+    show(current(), 'watching', 'back');
+    tell('They’ve already picked. You get <b>one question</b>, then you guess.', `${STRANGERS - visits.length} to go.`);
+    offer({ label: 'What are they like?', go: () => answer('like'), quiet: true }, { label: 'What just happened to them?', go: () => answer('happened'), quiet: true });
+}
+function answer(q) {
+    question = q;
+    const s = current();
+    const again = visits.some((v) => v.asked === 'like');
+    const type = TYPE_NAME[yourType()].replace(/^a /, again ? 'Another ' : 'A ');
+    el('happened').textContent = q === 'like' ? `${type}.` : THEY[s.ask.happened];
+    if (q === 'happened')
+        document.body.dataset.mood = s.ask.happened;
+    el('padL').textContent = s.ask.words.L;
+    el('padR').textContent = s.ask.words.R;
+    el('pads').hidden = false;
+    offer();
+    tell('<b>Which did they pick?</b>');
+    ready = true;
+}
+function guessStranger(side) {
+    if (!ready)
+        return;
+    ready = false;
+    const s = current();
+    const right = side === s.chose;
+    visits.push({ asked: question, right });
+    show(s, right ? 'wrong' : 'right', s.chose);
+    tell(right ? 'You got them.' : 'No, they went for the other one.');
+    setTimeout(visits.length < STRANGERS ? nextStranger : unmask, SHOW_MS * 1.4);
+}
+function unmask() {
+    asking(false);
+    el('pads').hidden = false;
+    const right = visits.filter((v) => v.right).length;
+    show(strangers[STRANGERS - 1], 'fond', 'nothing');
+    tell(`You got ${right} out of ${STRANGERS}.`, 'The last one hasn’t left. It’s taking off its disguise.');
+    offer({ label: 'Who is it?', go: () => {
+            el('picture').innerHTML = atDoor(mirrorMe(), 'nothing', 'A small teal creature with a curl, holding a mirror up to you');
+            tell('<b>It’s you.</b>');
+            offer({ label: 'And the others?', go: allYou });
+        } });
+}
+function allYou() {
+    const rows = strangers.map((s, i) => {
+        const job = s.ask.jobs[s.chose];
+        return `<div><span>${STORY[s.ask.happened].after}</span><b style="background:${JOB_COLOR[job]}">${JOB_NAME[job]}</b><i>${visits[i].right ? 'you got it' : 'missed'}</i></div>`;
+    }).join('');
+    el('picture').innerHTML = `${rowOfMe(STRANGERS)}<div class="notes six">${rows}</div>`;
+    tell('All six were you. The things were new, but the choices were ones you made earlier.');
+    offer({ label: 'Oh', go: lastWord });
+}
+function lastWord() {
+    const moments = visits.filter((v) => v.asked === 'happened').length;
+    const types = STRANGERS - moments;
+    el('picture').innerHTML = atDoor(mirrorMe(), 'nothing', 'A small teal creature with a curl, holding a mirror up to you');
+    tell(types > moments ? `When it was a stranger, you asked what they were like ${types === STRANGERS ? 'every time' : `${types} times out of ${STRANGERS}`}.`
+        : types === moments ? 'You asked each question three times.'
+            : `You asked what had just happened ${moments === STRANGERS ? 'every time' : `${moments} times out of ${STRANGERS}`}. Strangers don’t always get that.`, '<b>Who else have you been calling a type?</b>');
+    offer({ label: 'I can think of someone', go: yourWord });
+}
+
+"use strict";
+// Two parts that aren't made up: the milkshake story before the strangers, and a word you've really used after them.
+const DRIVER_FUR = '#c3a8e6';
+let bananaSide = 'R';
+function driver(mood, banana) {
+    const body = shape('M184 262C176 206 188 84 280 80C372 84 384 206 376 262Z', DRIVER_FUR, 3.6) + blush() +
+        shape('M268 176L292 176L286 190L298 246L280 262L262 246L274 190Z', '#5b9bd5') + line('M262 82L254 62M280 80L280 56M298 82L306 62', 4.5);
+    const cup = shape('M382 178L446 178L436 262L392 262Z', '#fff7e4', 3.4) + shape('M388 206L440 206L437 232L391 232Z', '#f58a9b', 2.4) +
+        shape('M378 178C376 152 398 144 414 144C432 144 452 152 450 178Z', '#fbd3dd', 3.4) + line('M418 146L430 104L446 100', 6, '#ea5f4b');
+    const fruit = shape('M372 160C382 220 424 252 470 244C476 242 476 232 470 230C436 228 408 200 392 156C388 148 372 150 372 160Z', '#f9d65c', 3.4) + line('M380 152L376 140', 6);
+    return body + eyes(mood, DRIVER_FUR) + mouth(mood) + (banana ? fruit : cup);
+}
+function showDriver(mood, banana = false) {
+    el('picture').innerHTML = atDoor(driver(mood, banana), 'nothing', `A sleepy lilac creature in a tie, with a ${banana ? 'banana' : 'milkshake'}`);
+}
+function shake() {
+    onPress = pressShake;
+    asking(true);
+    el('pads').hidden = true;
+    el('happened').textContent = 'Someone buys a milkshake at breakfast time.';
+    showDriver('right');
+    tell('Tomorrow there are no milkshakes. You’ll guess what they get instead.', 'You get <b>one question</b> first.');
+    const ask = (line) => () => {
+        el('happened').textContent = line;
+        bananaSide = Math.random() < 0.5 ? 'L' : 'R';
+        el('padL').textContent = bananaSide === 'L' ? 'A banana' : 'An ice cream';
+        el('padR').textContent = bananaSide === 'L' ? 'An ice cream' : 'A banana';
+        el('pads').hidden = false;
+        offer();
+        tell('<b>No milkshakes left. What do they get?</b>');
+        ready = true;
+    };
+    offer({ label: 'What are they like?', go: ask('They like milkshakes.'), quiet: true }, { label: 'What just happened to them?', go: ask('They’ve got a long, boring drive to work.'), quiet: true });
+}
+function pressShake(side) {
+    if (!ready)
+        return;
+    ready = false;
+    asking(false);
+    showDriver('fond', true);
+    tell(`${side === bananaSide ? 'Yes, a banana.' : 'A banana.'} Or a doughnut. Anything that helps with a long, boring drive.`, 'This one’s a true story. A fast-food chain found that 40% of its milkshakes sold first thing in the morning, to people driving to work.');
+    offer({ label: 'So what were they buying?', go: () => {
+            showDriver('fond');
+            tell('Something to do on the drive. A milkshake is slow to finish.', '<b>You can’t see that by asking who likes milkshakes.</b> You have to ask about their morning.');
+            offer({ label: 'Now let me try strangers', go: openDoor });
+        } });
+}
+const MAYBES = {
+    lazy: ['They haven’t slept properly in weeks', 'Nobody told them why it mattered', 'They tried once and got laughed at'],
+    rude: ['They just got bad news', 'They didn’t hear you', 'Someone was rude to them first'],
+    flaky: ['They didn’t know how to say no', 'Someone at home is ill', 'They’re doing two people’s work'],
+    difficult: ['They’ve seen this go wrong before', 'Nobody asked them first', 'They’re scared of losing something'],
+};
+function tag(text, turned) {
+    el('picture').innerHTML = `<div class="tag${turned ? ' turned flipped' : ''}"><span></span><b>${text}</b></div>`;
+}
+function yourWord() {
+    el('choices').className = 'pairs';
+    tag('?', false);
+    tell('Now a real one. Think of someone you’ve called one of these.', '<b>Which word?</b>');
+    offer(...Object.keys(MAYBES).map((word) => ({ label: word[0].toUpperCase() + word.slice(1), quiet: true, go: () => {
+            el('choices').className = '';
+            tag(word, false);
+            tell('That’s Label’s answer. Try Moment’s question.', '<b>What might have just happened to them?</b>');
+            offer(...MAYBES[word].map((maybe) => ({ label: maybe, quiet: true, go: () => turnOver(word, maybe) })));
+        } })));
+}
+function turnOver(word, maybe) {
+    document.body.classList.add('ending');
+    tag(maybe, true);
+    tell(`You don’t know if that’s true. But did you know that “${word}” was?`, '<b>Next time, ask what just happened.</b>');
+    offer({ label: 'What was that about?', go: about }, { label: 'Play again', go: start, quiet: true });
+}
+
+"use strict";
+// For anyone who wants it, after the last question. Nothing here is needed to play.
+const ABOUT = [
+    ['What the two of them were doing', 'Label added up everything you picked. Moment remembered what you picked on each kind of day. If Moment won, you do have a pattern, and it changes with your day.'],
+    ['The idea', 'It’s called Jobs to Be Done. People pick things to get somewhere, from wherever they are that day. The same person can buy the same drink for one reason on a Monday drive and another on a Saturday.'],
+    ['Using it on people', 'Psychologists have a name for blaming someone’s character and missing their situation: the fundamental attribution error. They still argue about how strong it is.'],
+    ['Where to be careful', 'Types aren’t useless. Over many days, people really do differ. And you imagined these days. A real long day might go another way.'],
+];
+function about() {
+    el('picture').innerHTML = `<div class="notes about">${ABOUT.map(([title, text]) => `<h2>${title}</h2><p>${text}</p>`).join('')}</div>`;
+    tell();
+    offer({ label: 'Play again', go: start, quiet: true });
+}
+
+"use strict";
+// Say your type, make twelve picks, bet, get guessed, read their notes.
+function el(id) { return document.getElementById(id); }
+const still = window.matchMedia('(prefers-reduced-motion: reduce)');
+const SHOW_MS = 1050;
+const CLEAR_GAP = 3; // a smaller lead than this happens easily by luck
+let said = 'rest';
+let bet = 'Label';
+let asks = [];
+let first = [];
+let second = [];
+let labelHits = [];
+let momentHits = [];
+let written = { label: 'L', moment: 'L' }; // decided before you see the choice, never after
+let ready = false;
+let onPress = press;
+function tell(...lines) { el('say').innerHTML = lines.map((l) => `<p>${l}</p>`).join(''); }
+function offer(...buttons) {
+    el('choices').innerHTML = '';
+    buttons.forEach((b) => {
+        const button = document.createElement('button');
+        button.className = b.quiet ? 'choice quiet' : 'choice';
+        button.textContent = b.label;
+        button.onclick = b.go;
+        el('choices').appendChild(button);
+    });
+}
+function seats(label, moment) { el('picture').innerHTML = table(label, moment, first.length); }
+function both(mood, holding) { seats({ mood, holding }, { mood, holding }); }
+function asking(on) {
+    el('ask').hidden = !on;
+    if (!on)
+        document.body.dataset.mood = '';
+}
+function start() {
+    onPress = press;
+    first = [];
+    second = [];
+    labelHits = [];
+    momentHits = [];
+    document.body.classList.remove('ending');
+    asking(false);
+    both('watching', 'nothing');
+    tell('Label thinks everyone is a type. Moment isn’t so sure.', '<b>Which one are you?</b>');
+    offer(...JOBS.map((job) => ({ label: TYPE_NAME[job].replace(/^a/, 'A'), go: () => {
+            said = job;
+            asks = makeAsks(FIRST, Math.random);
+            offer();
+            asking(true);
+            tell('Go with your gut. They’re both taking notes.');
+            showAsk();
+        } })));
+}
+function showAsk() {
+    const guessing = first.length === asks.length;
+    const ask = guessing ? secondAsks[second.length] : asks[first.length];
+    if (guessing)
+        written = guessBoth(ask, first, said, Math.random);
+    both('watching', guessing ? 'back' : 'notes');
+    document.body.dataset.mood = ask.happened;
+    el('happened').textContent = STORY[ask.happened].line;
+    el('padL').textContent = ask.words.L;
+    el('padR').textContent = ask.words.R;
+    ready = true;
+}
+let secondAsks = [];
+function press(side) {
+    if (!ready)
+        return;
+    ready = false;
+    if (first.length < asks.length) {
+        first.push({ ask: asks[first.length], job: asks[first.length].jobs[side] });
+        const left = asks.length - first.length;
+        if (left > 0) {
+            tell('Go with your gut. They’re both taking notes.', `${left} to go.`);
+            showAsk();
+        }
+        else
+            placeBet();
+        return;
+    }
+    const ask = secondAsks[second.length];
+    second.push({ ask, job: ask.jobs[side] });
+    const l = written.label === side;
+    const m = written.moment === side;
+    labelHits.push(l);
+    momentHits.push(m);
+    seats({ mood: l ? 'right' : 'wrong', holding: written.label }, { mood: m ? 'right' : 'wrong', holding: written.moment });
+    const left = secondAsks.length - second.length;
+    tell(l && m ? 'They both got you.' : l ? 'Label got you. Moment didn’t.' : m ? 'Moment got you. Label didn’t.' : 'You fooled them both.', left > 0 ? `${left} to go.` : '');
+    setTimeout(left > 0 ? showAsk : results, SHOW_MS);
+}
+function placeBet() {
+    asking(false);
+    both('watching', 'notes');
+    tell('Now they’ll both guess you, on things you haven’t seen yet.', 'Label looks at what you usually pick. Moment looks at what just happened to you.', '<b>Who’ll know you better?</b>');
+    const go = (who) => () => {
+        bet = who;
+        secondAsks = makeAsks(SECOND, Math.random);
+        offer();
+        asking(true);
+        tell('Both cards are written before you choose.');
+        showAsk();
+    };
+    offer({ label: 'Label', go: go('Label') }, { label: 'Moment', go: go('Moment'), quiet: true });
+}
+function lead() { return momentHits.filter(Boolean).length - labelHits.filter(Boolean).length; }
+function steady() {
+    const all = first.concat(second);
+    const top = favourite(all, HAPPENED[0]);
+    return top !== null && HAPPENED.every((h) => favourite(all, h) === top);
+}
+function winner() {
+    const gap = lead();
+    return gap === 0 ? null : gap > 0 ? 'Moment' : 'Label';
+}
+function results() {
+    const won = winner();
+    asking(false);
+    seats({ mood: won === 'Moment' ? 'wrong' : 'right', holding: 'notes' }, { mood: won === 'Label' ? 'wrong' : 'right', holding: 'notes' });
+    el('picture').insertAdjacentHTML('beforeend', marks(labelHits, momentHits));
+    tell(won === null ? 'It’s a draw.' : `${won} knew you better. ${won === bet ? 'You called it.' : `You bet on ${bet}.`}`, won !== null && Math.abs(lead()) < CLEAR_GAP ? 'It was close, so that could be luck.' : '');
+    offer({ label: 'Show me their notes', go: notes });
+}
+function notes() {
+    const all = first.concat(second);
+    const rows = HAPPENED.map((h) => ({ h, top: favourite(all, h) }));
+    el('picture').innerHTML = `<div class="notes"><p>What you went for most</p>${rows.map(({ h, top }) => `<div><span>${STORY[h].after}</span><b style="background:${top ? JOB_COLOR[top] : '#ffffff'}">${top ? JOB_NAME[top] : 'a mix'}</b></div>`).join('')}</div>`;
+    const fits = rows.filter((r) => r.top === said);
+    const breaks = rows.filter((r) => r.top !== null && r.top !== said);
+    tell(`You said you’re ${TYPE_NAME[said]}.`, fits.length && breaks.length ? `That was true ${STORY[fits[0].h].after}. It wasn’t true ${STORY[breaks[0].h].after}.`
+        : fits.length === rows.length ? 'That held up, whatever happened to you.' : fits.length ? 'That held up some days. On the others you were a mix.' : 'It didn’t come out on top on any kind of day.');
+    offer({ label: 'So which am I?', go: verdict });
+}
+function verdict() {
+    const clear = Math.abs(lead()) >= CLEAR_GAP ? winner() : null;
+    both('fond', 'nothing');
+    tell(steady() ? 'You picked much the same whatever happened. Maybe you are a type. Would it hold in a bad week?'
+        : clear === 'Moment' ? 'You do have a pattern. It changes with your day.'
+            : clear === 'Label' ? 'You’re mostly a type, with a few days off.' : 'You’re a bit of a type, and a bit of a day.', 'Now you try. Label and Moment want to watch.');
+    offer({ label: 'Swap seats. Let me guess', go: shake });
+}
+el('padL').onclick = () => onPress('L');
+el('padR').onclick = () => onPress('R');
+document.addEventListener('keydown', (e) => {
+    if (e.repeat || el('ask').hidden)
+        return;
+    if (e.key === 'ArrowLeft')
+        onPress('L');
+    if (e.key === 'ArrowRight')
+        onPress('R');
+});
+// Line boil: swap between three wobbles, the way hand-drawn frames never quite match.
+let frame = 0;
+setInterval(() => {
+    if (still.matches || document.hidden)
+        return;
+    frame = (frame + 1) % 3;
+    document.documentElement.style.setProperty('--wobble', `url(#wobble${frame})`);
+}, 260);
+start();
+</script>
+</body>
+</html>
